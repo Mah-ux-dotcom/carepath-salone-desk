@@ -72,8 +72,13 @@ node tools/serve_site.mjs . --port 8080     # then open http://localhost:8080
 ```bash
 cd core && npm test && cd ..                 # engine, including the full dataset
 node --test "tests/*.test.mjs"               # network, actions, page, bridge
-node tools/build_network.mjs carepath_desk.hocon --manifest agent-manifest.json --check
+# conformance check, with the official kit from github.com/cognizant-ai-labs/agentic-web:
+node <agentic-web>/skills/agentify-website/scripts/build_network.mjs carepath_desk.hocon --manifest agent-manifest.json --check
 ```
+
+## Credits
+
+- `runtime/` is the agentic web browser runtime from [cognizant-ai-labs/agentic-web](https://github.com/cognizant-ai-labs/agentic-web), under the Apache License 2.0 (`runtime/LICENSE.txt`). It is copied unchanged.
 
 ## Licence
 
