@@ -1,0 +1,84 @@
+{
+  "brand": "CarePath Salone Desk",
+  "networks": [
+    {
+      "name": "carepath_desk",
+      "front_man": "carepath_desk",
+      "hocon": "./carepath_desk.network.json",
+      "description": "Find the nearest working health facility anywhere in Sierra Leone, from the Ministry of Health's official list, with danger signs checked first.",
+      "tags": [
+        "agentified-website",
+        "health",
+        "sierra-leone",
+        "open-data"
+      ],
+      "sample_queries": [
+        "My baby has a fever and we are in Kasse. Where should we go?",
+        "Where is the nearest hospital to Makeni?",
+        "Is Connaught Hospital on the official list, and is it working?",
+        "My wife is in labour and bleeding a lot, we are in Kenema",
+        "Can you book me an appointment at Bo Government Hospital?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "This desk calls no partner sites. Other agent sites may call its network and its shared reads."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "carepath_desk",
+    "front_man": "carepath_desk",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#1f7a50"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "carepath_desk",
+        "front_man": "carepath_desk",
+        "aliases": [
+          "carepath_desk",
+          "carepath",
+          "sierra_leone_health_facilities"
+        ],
+        "url": "carepath_desk"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "check_danger_signs",
+      "find_nearest_facilities",
+      "search_facilities",
+      "get_dataset_info",
+      "get_page_state"
+    ]
+  }
+}

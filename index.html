@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CarePath Salone Desk: find the nearest working health facility in Sierra Leone</title>
+  <meta name="description" content="Find the nearest working health facility anywhere in Sierra Leone, from the Ministry of Health's official list of 1,616 facilities. Emergency? Call 112.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%231f7a50%22/%3E%3Cpath d=%22M13 7h6v6h6v6h-6v6h-6v-6H7v-6h6z%22 fill=%22white%22/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="agent-manifest" href="agent-manifest.json">
+  <script type="module" src="js/app.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-row">
+      <a class="brand" href="./"><span class="mark" aria-hidden="true">+</span> CarePath <span>Salone</span></a>
+      <a class="sos" href="tel:112"><span class="long">Emergency? </span>Call 112</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="hero-text">
+        <h1>Find the nearest working health facility in Sierra Leone.</h1>
+        <p class="lead">Search every facility on the Ministry of Health's official list (<span id="count">1,614</span> of them, in all 16 districts). You don't need an account or an AI key.</p>
+
+        <form id="find-form" class="finder" autocomplete="off">
+          <label for="place">Where are you?</label>
+          <div class="row">
+            <input id="place" name="place" type="text" placeholder="Town, community or district, e.g. Makeni" required>
+            <button type="submit" class="go">Find nearest</button>
+          </div>
+          <div class="row opts">
+            <label class="inline" for="type">Type</label>
+            <select id="type" name="type"></select>
+            <button type="button" id="use-location" class="ghost">Use my location</button>
+            <label class="inline check"><input type="checkbox" id="nonfunctional"> Include facilities listed as non-functional</label>
+          </div>
+        </form>
+
+        <div id="danger" class="danger" role="alert" hidden>
+          <strong>This sounds like an emergency.</strong> Call <a href="tel:112">112</a> now for an ambulance, then go to the nearest hospital.
+        </div>
+      </div>
+      <figure class="map-box">
+        <svg id="map" viewBox="0 0 400 380" role="img" aria-label="Map of health facilities in Sierra Leone. Larger dots are hospitals; highlighted dots are your results."></svg>
+        <figcaption>Each dot is a facility from the official list. <span class="k hosp"></span> hospital <span class="k hit"></span> your results <span class="k you"></span> you</figcaption>
+      </figure>
+    </section>
+
+    <section class="results-box" aria-labelledby="results-heading">
+      <h2 id="results-heading">Results</h2>
+      <p id="results-status" role="status">Type where you are to see the nearest facilities.</p>
+      <ol id="results" class="results"></ol>
+    </section>
+
+    <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Ask the CarePath Desk</h2>
+      <p>Describe your situation in your own words, for example "my baby has a fever and we are in Kasse". The desk checks for danger signs first, then finds the nearest facility of the right kind from the official list.</p>
+      <p class="assistant-note">Your messages and this page's facility data go to the AI provider you choose in the settings below, using your own key. The facility, the distance and the type always come from this site's code and the official dataset, never from the AI. Nothing here can be booked or changed for you.</p>
+      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. The search above still works.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+
+    <section class="about" aria-labelledby="about-heading">
+      <h2 id="about-heading">About the data</h2>
+      <p id="data-status" role="status">Loading the facility list…</p>
+      <ul>
+        <li><strong>Source:</strong> the <a href="https://doi.org/10.7916/ag19-s334">Sierra Leone National Health Facilities Dataset, Version 01</a> from the Ministry of Health and Sanitation and GRID3 (CIESIN, Columbia University), under the <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> licence.</li>
+        <li><strong>Integrity:</strong> the page checks the data file against a pinned SHA-256 hash before using it, and refuses to answer if anything has changed. Hash: <code id="sha">…</code></li>
+        <li><strong>What the list shows:</strong> each facility's name, type, owner, community, district, GPS point and whether it is working.</li>
+        <li><strong>What it doesn't show:</strong> services, staff, drugs or opening hours, so this desk never claims a facility offers a particular service.</li>
+        <li><strong>No GPS point:</strong> 55 facilities have no GPS point in the source. You can find them by name, but they are never shown as "nearest".</li>
+        <li><strong>Distances:</strong> straight-line distances, not road distances. Call ahead, because a facility's status can change.</li>
+      </ul>
+      <p class="agents-note">This is an <strong>open agentic website</strong>. Other agent websites can call this desk's network to look up facilities. The details are in <a href="agent-manifest.json">agent-manifest.json</a>.</p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">CarePath Salone Desk. Code under the MIT licence. Data © 2023 MoHS Sierra Leone and Columbia University, CC BY 4.0. This desk is not a medical service. In an emergency, call 112.</div>
+  </footer>
+</body>
+</html>

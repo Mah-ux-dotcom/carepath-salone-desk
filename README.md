@@ -21,17 +21,58 @@ Sierra Leone has 1,616 registered health facilities, but people usually find one
   - The search panel runs entirely in the browser with no API key.
   - An AI agent is optional: you bring your own key.
 
+## What's in it
+
+- **The page** (`index.html`, `js/`)
+  - Type a town, community or district, or share your location.
+  - Pick a facility type to get the nearest working facilities, with a map, distances and directions.
+  - Danger words, such as "not breathing", show a "Call 112" alert.
+  - Works without a key or an account.
+- **The agent network** (`carepath_desk.hocon` → `carepath_desk.network.json`)
+  - One front agent, `carepath_desk`, built with the official `agentify-website` kit.
+  - It uses five website actions, which are the page's own functions:
+
+    | Action | Effect | What it does |
+    | --- | --- | --- |
+    | `check_danger_signs` | read | Called first for any health problem. If there is a danger sign, the reply starts with "call 112". |
+    | `find_nearest_facilities` | write (the page view only) | Finds and shows the nearest working facilities. |
+    | `search_facilities` | read | Looks up a named facility. |
+    | `get_dataset_info` | read | Source, licence, hash, districts, facility types, and what the desk cannot do. |
+    | `get_page_state` | read | What the page is showing now. |
+
+- **Open to other agent sites** (`bridge/`)
+  - Any agentic website can call this desk's network.
+  - The four public reads are shared with every site (`"*"`), because the data is public under CC BY 4.0.
+  - No writes are shared.
+- **Bring your own key**
+  - The assistant runs in the visitor's browser on their own AI key.
+  - The site pays for nothing and stores nothing.
+
 ## Layout
 
 ```
-core/     shared engine: cleaning, nearest, search, danger signs, tests
-data/     cleaned dataset + pinned hash (built from the official CSV)
+index.html, styles.css, js/   the page (js/desk.js holds the rules, shared by the page and the bridge)
+site-actions.js, site.js      the page's actions and the assistant mount
+carepath_desk.hocon           the agent network (source of truth)
+bridge/                       what other agent sites may call
+core/                         shared engine: cleaning, nearest, search, danger signs
+data/                         cleaned dataset + pinned SHA-256, built from data/source/
+runtime/                      the agentic web browser runtime (unchanged copy)
+tests/                        runtime + page tests with a scripted model (no AI calls)
 ```
 
-## Run the tests
+## Run it
 
 ```bash
-cd core && npm test
+node tools/serve_site.mjs . --port 8080     # then open http://localhost:8080
+```
+
+## Test it
+
+```bash
+cd core && npm test && cd ..                 # engine, including the full dataset
+node --test "tests/*.test.mjs"               # network, actions, page, bridge
+node tools/build_network.mjs carepath_desk.hocon --manifest agent-manifest.json --check
 ```
 
 ## Licence
