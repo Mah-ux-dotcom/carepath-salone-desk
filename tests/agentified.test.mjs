@@ -135,8 +135,8 @@ class AgentifiedSiteTest {
    * :param name: The action name, without "website_".
    * :return: The tool entry, or undefined when the front agent is not offered it.
    */
-  static async tool(loaded, ctx, name) {
-    const spec = loaded.network.getAgentSpec(loaded.network.findFrontMan());
+  static async tool(loaded, ctx, name, agent = loaded.network.findFrontMan()) {
+    const spec = loaded.network.getAgentSpec(agent);
     const table = await buildToolTable(ctx, spec, [], null);
     return table.toolByName.get(`website_${name}`);
   }
@@ -526,7 +526,7 @@ test("network is valid, closed to partners, and keeps its grounding and safety r
     "Never invent facility names, distances, types, services, opening hours, phone numbers, staff or statuses.",
     "Offer only what your tools can do.",
     "Never ask for names, phone numbers, passwords or payment details.",
-    "call website_check_danger_signs before anything else",
+    "call safety_triage before anything else",
     "your first sentence tells the visitor to call the emergency number now",
     "never diagnose, never suggest medicines or doses",
     "This desk cannot: book appointments",
@@ -536,12 +536,12 @@ test("network is valid, closed to partners, and keeps its grounding and safety r
   }
 });
 
-async function run(name, args) {
+async function run(name, args, agent) {
   const loaded = await AgentifiedSiteTest.load();
   const registry = await AgentifiedSiteTest.registry();
   const ctx = AgentifiedSiteTest.context(loaded, registry, new ScriptedModel([]), AgentifiedSiteTest.approve);
-  const entry = await AgentifiedSiteTest.tool(loaded, ctx, name);
-  assert.ok(entry, `front agent is not offered website_${name}`);
+  const entry = await AgentifiedSiteTest.tool(loaded, ctx, name, agent);
+  assert.ok(entry, `${agent || "front agent"} is not offered website_${name}`);
   return { receipt: await dispatchToolCall(ctx, entry, args, null, []), ctx, entry, registry };
 }
 
@@ -575,13 +575,24 @@ test("GPS points outside Sierra Leone are refused", async () => {
   assert.match(r.reason, /outside Sierra Leone/);
 });
 
+test("two agents: the desk must consult safety_triage, which alone checks danger signs", async () => {
+  const loaded = await AgentifiedSiteTest.load();
+  const front = loaded.network.getAgentSpec(loaded.network.findFrontMan());
+  const triage = loaded.network.getAgentSpec("safety_triage");
+  assert.ok(front.tools.includes("safety_triage"));
+  assert.ok(!front.tools.includes("website_check_danger_signs"));
+  assert.deepEqual(triage.tools, ["website_check_danger_signs"]);
+  assert.match(triage.instructions, /EMERGENCY\. Call <emergencyNumber> now/);
+  assert.match(triage.instructions, /Never give directions, medicines or other advice/);
+});
+
 test("check_danger_signs flags emergencies and names the nearest hospital", async () => {
-  const yes = (await run("check_danger_signs", { text: "my wife is in labour and bleeding a lot", place: "Kenema" })).receipt.result;
+  const yes = (await run("check_danger_signs", { text: "my wife is in labour and bleeding a lot", place: "Kenema" }, "safety_triage")).receipt.result;
   assert.equal(yes.emergency, true);
   assert.equal(yes.emergencyNumber, "112");
   assert.equal(yes.nearestHospital.type, "HOSPITAL");
   assert.equal(yes.nearestHospital.district, "Kenema");
-  const no = (await run("check_danger_signs", { text: "where can my child get vaccinated" })).receipt.result;
+  const no = (await run("check_danger_signs", { text: "where can my child get vaccinated" }, "safety_triage")).receipt.result;
   assert.equal(no.emergency, false);
   assert.equal(no.nearestHospital, null);
 });
@@ -607,4 +618,29 @@ test("the bridge shares the same reads with every site and no writes", async () 
   }
   const r = await shared.get("find_nearest_facilities").execute({ place: "Kabala", types: ["HOSPITAL"], limit: 1 });
   assert.equal(r.results[0].name, "Kabala Government Hospital");
+});
+
+test("end to end with a scripted model: desk -> safety_triage -> check, then find and show", async () => {
+  const loaded = await AgentifiedSiteTest.load();
+  const registry = await AgentifiedSiteTest.registry();
+  const model = new ScriptedModel([
+    { tool: "safety_triage", arguments: { request: "words: my son is bleeding a lot after a fall | place: Kenema" } },
+    { tool: "website_check_danger_signs", arguments: { text: "my son is bleeding a lot after a fall", place: "Kenema" } },
+    { text: "EMERGENCY. Call 112 now for an ambulance." },
+    { tool: "website_find_nearest_facilities", arguments: { place: "Kenema", types: ["HOSPITAL"], limit: 3 } },
+    { text: "EMERGENCY. Call 112 now for an ambulance. Then go to the nearest hospital shown." },
+  ]);
+  const ctx = AgentifiedSiteTest.context(loaded, registry, model, AgentifiedSiteTest.approve);
+  const answer = await runAgent(ctx, ctx.frontMan, "my son is bleeding a lot after a fall, we are in Kenema", null, []);
+  assert.ok(model.toolNames(0).includes("safety_triage"), "desk is offered the triage agent");
+  assert.ok(!model.toolNames(0).includes("website_check_danger_signs"), "desk cannot skip triage by checking itself");
+  assert.deepEqual(model.toolNames(1).filter(n => n !== "render_cruse"), ["website_check_danger_signs"], "triage sees only the check (plus the runtime display tool)");
+  const check = model.toolResults(2)[0];
+  assert.equal(check.status, "succeeded");
+  assert.equal(check.result.emergency, true);
+  assert.equal(check.result.nearestHospital.district, "Kenema");
+  const shown = await AgentifiedSiteTest.readState(registry);
+  assert.equal(shown.shownOnPage.place.name, "Kenema");
+  assert.ok(shown.shownOnPage.results.every(r => r.type === "HOSPITAL"));
+  assert.match(String(answer?.text ?? answer), /Call 112 now/);
 });

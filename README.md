@@ -29,8 +29,10 @@ Sierra Leone has 1,616 registered health facilities, but people usually find one
   - Danger words, such as "not breathing", show a "Call 112" alert.
   - Works without a key or an account.
 - **The agent network** (`carepath_desk.hocon` → `carepath_desk.network.json`)
-  - One front agent, `carepath_desk`, built with the official `agentify-website` kit.
-  - It uses five website actions, which are the page's own functions:
+  - Two agents, built with the official `agentify-website` kit:
+    - `carepath_desk`, the front agent, talks to the visitor.
+    - `safety_triage` checks for danger signs, and it is the only agent that can. The desk must consult it before giving any directions.
+  - The agents use five website actions, which are the page's own functions:
 
     | Action | Effect | What it does |
     | --- | --- | --- |
