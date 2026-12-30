@@ -49,6 +49,8 @@ export class Desk {
       functional: f.functional,
       hasLocation: f.located !== false,
       distanceKm: distanceKm ?? null,
+      // How to say it: a facility in the visitor's own community is 0 km away in the data.
+      distance: distanceKm == null ? null : distanceKm < 1 ? "under 1 km" : `${distanceKm} km`,
       directions: f.located !== false
         ? `https://www.openstreetmap.org/directions?to=${f.lat}%2C${f.lon}#map=15/${f.lat}/${f.lon}`
         : null,

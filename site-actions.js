@@ -40,7 +40,7 @@ class SiteActions {
     if (!result || !Array.isArray(result.results)) return result;
     return {
       ...result,
-      results: result.results.map(({ lat, lon, id, hasLocation, ...rest }, i) => (i === 0 ? rest : { ...rest, directions: undefined })),
+      results: result.results.map(({ lat, lon, id, hasLocation, distanceKm, ...rest }, i) => (i === 0 ? rest : { ...rest, directions: undefined })),
     };
   }
 

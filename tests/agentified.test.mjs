@@ -551,6 +551,8 @@ test("find_nearest_facilities shows real results on the page and updates the sta
   assert.equal(receipt.result.ok, true);
   assert.equal(receipt.result.results.length, 3);
   assert.equal(receipt.result.results[0].name, "Makeni Govt. Hospital");
+  assert.match(receipt.result.results[0].distance, /^(under 1 km|\d+(\.\d)? km)$/);
+  assert.ok(!("lat" in receipt.result.results[0]), "the agent's copy leaves out map coordinates");
   assert.ok(receipt.result.results.every(r => r.type === "HOSPITAL" && r.functional));
   assert.match(receipt.result.source, /MoHS & GRID3/);
   const state = await AgentifiedSiteTest.readState(registry);

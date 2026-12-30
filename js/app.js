@@ -141,7 +141,7 @@ class View {
           View.el("p", { class: "meta", text: `${f.typeLabel} · ${f.ownership} · ${f.community}, ${f.district}` }),
           f.functional ? null : View.el("p", { class: "warn", text: "Listed as non-functional" })),
         View.el("div", { class: "dist" },
-          View.el("strong", { text: `${f.distanceKm} km` }),
+          View.el("strong", { text: f.distance }),
           View.el("a", { href: f.directions, target: "_blank", rel: "noopener", text: "Directions" }))));
     });
     View.drawMap(r);
