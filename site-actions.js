@@ -10,7 +10,7 @@ const PLACE = {
   type: "string",
   minLength: 2,
   maxLength: 80,
-  description: "Where the visitor is, in their words: a town (Freetown, Makeni, Bo, Kenema, Koidu…), a community or village name, or a district.",
+  description: "Where the visitor is: town, community or district.",
 };
 
 /**
@@ -32,10 +32,22 @@ class SiteActions {
     actions.register(SiteActions.readStateAction());
   }
 
+  /**
+   * The agent's copy of a result: the same facts without map coordinates and ids, which
+   * only the page needs. Smaller results keep each step fast and within free AI limits.
+   */
+  static slim(result) {
+    if (!result || !Array.isArray(result.results)) return result;
+    return {
+      ...result,
+      results: result.results.map(({ lat, lon, id, hasLocation, ...rest }, i) => (i === 0 ? rest : { ...rest, directions: undefined })),
+    };
+  }
+
   static checkDangerSignsAction() {
     return {
       name: "check_danger_signs",
-      description: "Check the visitor's own words for medical danger signs (not breathing, unconscious, fits, heavy bleeding, chest pain, snake bite, severe burn, poisoning, labour problems, accidents, thoughts of suicide). Call it FIRST, with the visitor's latest message, whenever they describe a health problem or ask where to go. If emergency is true, your reply must start with the advice to call the emergencyNumber now; pass place too so it can name the nearest hospital.",
+      description: "Check the visitor's words for medical danger signs. If emergency is true, the reply must start with: call the emergencyNumber now. Pass place to get the nearest hospital.",
       effect: "read",
       inputSchema: {
         type: "object",
@@ -53,7 +65,7 @@ class SiteActions {
   static findNearestAction() {
     return {
       name: "find_nearest_facilities",
-      description: "Call it only when the visitor asks for facilities near a place. Finds the nearest health facilities that the official list marks as working, measured from a place, and shows them on this page. Returns each facility's name, type, owner, community, district, straight-line distance in km and a directions link, plus the place it measured from. Use types to narrow: HOSPITAL for emergencies, surgery or serious illness; CHC, CHP or MCHP for everyday care; MCHP for pregnancy check-ups, vaccinations and under-fives. Returns ok false with a reason when the place is unknown. Replaces the results shown on the page.",
+      description: "Call it only when the visitor asks for facilities near a place. Finds the nearest working facilities from the official list and shows them on this page: name, type, owner, community, district, straight-line km, directions link. ok false with a reason if the place is unknown.",
       effect: "write",
       inputSchema: {
         type: "object",
@@ -61,38 +73,38 @@ class SiteActions {
         required: ["place"],
         properties: {
           place: PLACE,
-          types: { type: "array", items: { type: "string", enum: TYPES }, maxItems: 5, description: "Facility types to include. Leave out for any type." },
-          limit: { type: "integer", minimum: 1, maximum: 10, description: "How many facilities, default 5." },
-          includeNonFunctional: { type: "boolean", description: "Only true if the visitor asks about facilities listed as not working." },
+          types: { type: "array", items: { type: "string", enum: TYPES }, maxItems: 5, description: "Leave out for any type." },
+          limit: { type: "integer", minimum: 1, maximum: 10 },
+          includeNonFunctional: { type: "boolean", description: "Only if asked about non-working facilities." },
         },
       },
-      execute: args => App.page.findNearest(args),
+      execute: async args => SiteActions.slim(await App.page.findNearest(args)),
     };
   }
 
   static searchFacilitiesAction() {
     return {
       name: "search_facilities",
-      description: "Look up facilities by name or community, for example to check whether a facility the visitor names is on the official list, where it is, what type it is and whether it is listed as working. Changes nothing on the page.",
+      description: "Look up facilities by name or community: whether one is on the official list, where, what type, and whether it is working.",
       effect: "read",
       inputSchema: {
         type: "object",
         additionalProperties: false,
         required: ["query"],
         properties: {
-          query: { type: "string", minLength: 2, maxLength: 80, description: "Part of a facility name or community, e.g. Connaught or Kasse MCHP." },
-          district: { type: "string", maxLength: 40, description: "Optional exact district name to narrow the search." },
+          query: { type: "string", minLength: 2, maxLength: 80 },
+          district: { type: "string", maxLength: 40 },
           limit: { type: "integer", minimum: 1, maximum: 10 },
         },
       },
-      execute: args => App.page.searchFacilities(args),
+      execute: async args => SiteActions.slim(await App.page.searchFacilities(args)),
     };
   }
 
   static datasetInfoAction() {
     return {
       name: "get_dataset_info",
-      description: "Read where the facility data comes from (publisher, licence, DOI, count, SHA-256), the 16 districts, what each facility type means, the emergency number and the list of things this desk cannot do. Call it before answering questions about the data, a facility type, or something the desk may not support.",
+      description: "Read the data source, licence, districts, what each facility type means, and what this desk cannot do. Call it for questions about the data, a facility type, or an unsupported request.",
       effect: "read",
       inputSchema: { type: "object", properties: {}, additionalProperties: false },
       execute: () => App.page.datasetInfo(),
@@ -102,7 +114,7 @@ class SiteActions {
   static readStateAction() {
     return {
       name: "get_page_state",
-      description: "Read what this page is showing now: the last place searched and its results (the visitor can also search on the page), plus the dataset size. Call it when the visitor refers to 'these results' or 'the first one'.",
+      description: "Read the results this page shows now. Call it when the visitor refers to 'these results'.",
       effect: "read",
       inputSchema: { type: "object", properties: {}, additionalProperties: false },
       execute: () => App.page.getState(),
