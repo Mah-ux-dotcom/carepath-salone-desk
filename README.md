@@ -2,7 +2,7 @@
 
 This is an agentic website that helps anyone in Sierra Leone find the nearest **working** health facility. It covers all 1,616 facilities in the Ministry of Health's official list. It is an entry to the Cognizant Open Agentic Web Challenge, 2027.
 
-**Live:** https://mah-ux-dotcom.github.io/carepath-salone-desk/
+**Live:** https://mah-ux-dotcom.github.io/carepath-salone-desk/ · **Partner site (CarePath Field):** https://carepath-field-nfe4.onrender.com/
 
 ## Why
 
@@ -56,7 +56,7 @@ Everything country-specific (emergency number, towns, facility types, local-lang
 
 ## Linked site: CarePath Field
 
-[`field/`](field/) is a second agentic website, published on its own origin at `https://carepath-field.onrender.com`. It's a visit log and danger-sign checklist for **community health workers**, and its assistant **calls this Desk** as a partner network.
+[`field/`](field/) is a second agentic website, published on its own origin at `https://carepath-field-nfe4.onrender.com`. It's a visit log and danger-sign checklist for **community health workers**, and its assistant **calls this Desk** as a partner network.
 
 - **What it does:**
   - Field checks WHO danger signs with its own code (IMCI for children; WHO danger signs in pregnancy).

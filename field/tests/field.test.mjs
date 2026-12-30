@@ -15,7 +15,7 @@ function toolMessages(model, index) {
   return model.calls[index].messages.filter(m => m.role === "tool").map(m => { try { return JSON.parse(m.content); } catch { return m.content; } });
 }
 
-const FIELD = "https://carepath-field.onrender.com";
+const FIELD = "https://carepath-field-nfe4.onrender.com";
 const DESK = "https://mah-ux-dotcom.github.io";
 const DESK_NET = `${DESK}/carepath-salone-desk/carepath_desk`;
 
