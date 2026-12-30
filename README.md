@@ -14,7 +14,7 @@ Sierra Leone has 1,616 registered health facilities, but people usually find one
   - The facility, the distance and the type always come from `core/` and the official dataset.
   - The AI only phrases the answer.
 - **Danger signs come first.**
-  - If a message mentions a danger sign, such as not breathing, fits or heavy bleeding, the first line of the reply is "Call 112 now".
+  - If a message mentions a danger sign in English or common Krio, such as "not breathing", "fit de ketch am" or "i fɔdɔm", the first line of the reply is "Call 112 now".
 - **The data is pinned.**
   - The app checks the dataset against a SHA-256 hash and refuses to start if it has been changed.
 - **It works without a key.**
