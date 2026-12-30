@@ -2,7 +2,7 @@
 
 This is an agentic website that helps anyone in Sierra Leone find the nearest **working** health facility. It covers all 1,616 facilities in the Ministry of Health's official list. It is an entry to the Cognizant Open Agentic Web Challenge, 2027.
 
-> Work in progress. This README grows as milestones land.
+**Live:** https://mah-ux-dotcom.github.io/carepath-salone-desk/
 
 ## Why
 
