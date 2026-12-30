@@ -1,0 +1,83 @@
+{
+  "brand": "CarePath Field",
+  "networks": [
+    {
+      "name": "carepath_field",
+      "front_man": "carepath_field",
+      "hocon": "./carepath_field.network.json",
+      "description": "Helps community health workers in Sierra Leone check WHO danger signs, record household visits, and find where to refer by asking the CarePath Salone Desk.",
+      "tags": [
+        "agentified-website",
+        "health",
+        "sierra-leone",
+        "community-health-workers"
+      ],
+      "sample_queries": [
+        "Pregnant woman in Kasse with severe headache and blurred vision. Where do I refer?",
+        "Child in Makeni vomits everything and is very sleepy",
+        "Newborn in Kenema is not feeding well. Save the visit.",
+        "How many urgent visits did I record?",
+        "Can you call the hospital for me?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "https://mah-ux-dotcom.github.io"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "This site calls the partner sites in allowed_peers (the CarePath Salone Desk) after the visitor agrees on a card."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "carepath_field",
+    "front_man": "carepath_field",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#9a4f00"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "carepath_field",
+        "front_man": "carepath_field",
+        "aliases": [
+          "carepath_field"
+        ],
+        "url": "carepath_field"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "check_danger_signs",
+      "record_visit",
+      "list_visits",
+      "get_page_state"
+    ]
+  }
+}

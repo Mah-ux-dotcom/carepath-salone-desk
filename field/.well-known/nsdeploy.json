@@ -1,0 +1,17 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "carepath_field",
+      "front_man": "carepath_field",
+      "aliases": [
+        "carepath_field"
+      ],
+      "url": "carepath_field"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

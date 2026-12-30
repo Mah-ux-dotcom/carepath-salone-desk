@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "carepath_field"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}

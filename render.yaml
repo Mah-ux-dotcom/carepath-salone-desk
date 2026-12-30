@@ -1,0 +1,8 @@
+# CarePath Field: the partner site that calls this Desk from a different origin.
+# The Desk itself is served by GitHub Pages; this blueprint only publishes field/.
+services:
+  - type: web
+    name: carepath-field
+    runtime: static
+    buildCommand: echo "static site, no build"
+    staticPublishPath: ./field

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CarePath Field: visit log and danger-sign check for community health workers</title>
+  <meta name="description" content="For community health workers in Sierra Leone: check WHO danger signs, log household visits on your phone, and ask the CarePath Salone Desk where to refer.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23b35c00%22/%3E%3Cpath d=%22M13 7h6v6h6v6h-6v6h-6v-6H7v-6h6z%22 fill=%22white%22/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="agent-manifest" href="agent-manifest.json">
+  <script type="module" src="js/field.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <header class="top"><div class="wrap top-row">
+    <a class="brand" href="./"><span class="mark" aria-hidden="true">+</span> CarePath <span>Field</span></a>
+    <a class="sos" href="tel:112"><span class="long">Emergency? </span>Call 112</a>
+  </div></header>
+
+  <main class="wrap">
+    <section class="hero-text">
+      <h1>For community health workers: check, record, refer.</h1>
+      <p class="lead">Tick what you see at a household visit. If there is a WHO danger sign, you'll be told to refer straight away. Visits are saved on your phone with no names, and you can export them for your monthly report. To find where to refer, ask the assistant below. It checks with the <a href="https://mah-ux-dotcom.github.io/carepath-salone-desk/">CarePath Salone Desk</a>, which holds the Ministry of Health's official facility list.</p>
+    </section>
+
+    <section class="box" aria-labelledby="visit-heading">
+      <h2 id="visit-heading">Household visit</h2>
+      <form id="visit-form" class="visit" autocomplete="off">
+        <div class="row">
+          <label>Village or community <input id="village" type="text" required maxlength="60" placeholder="e.g. Kasse"></label>
+          <label>Who is sick? <select id="group"></select></label>
+        </div>
+        <fieldset><legend>Danger signs you can see</legend><div id="signs" class="signs"></div></fieldset>
+        <div id="check" class="verdict" role="status"></div>
+        <div class="row">
+          <label>Referred to (optional) <input id="referral" type="text" maxlength="160" placeholder="Facility name"></label>
+          <label>Note (optional, no names) <input id="note" type="text" maxlength="200"></label>
+        </div>
+        <div class="row actions"><button type="submit" class="go">Save visit</button><span id="save-status" role="status" class="muted"></span></div>
+      </form>
+    </section>
+
+    <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Ask the Field assistant</h2>
+      <p>For example: <i>"Pregnant woman in Kasse with severe headache and blurred vision. Where do I refer?"</i> The assistant checks the danger signs with this page's own WHO lists. To find the nearest working facility, it asks the CarePath Salone Desk.</p>
+      <p class="assistant-note">Before contacting the Desk, the assistant shows you a card with the exact request, and nothing is sent until you allow it. Requests never include names or phone numbers. The AI runs in your browser on your own key. The Desk's facts come from the official MoHS and GRID3 dataset.</p>
+      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. The visit form still works.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels"><div data-ns-slot="chat"></div><div data-ns-slot="agents"></div></div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+
+    <section class="box" aria-labelledby="visits-heading">
+      <h2 id="visits-heading">Visits on this device</h2>
+      <p id="visit-count" class="muted"></p>
+      <div class="table-wrap"><table><thead><tr><th>Date</th><th>Village</th><th>Who</th><th>Result</th><th>Referred to</th></tr></thead><tbody id="visits"></tbody></table></div>
+      <p><button id="export" type="button" class="ghost">Export CSV for the monthly report</button></p>
+    </section>
+
+    <section class="box about">
+      <h2>About</h2>
+      <ul>
+        <li><strong>Danger signs:</strong> based on WHO's danger signs for children (IMCI) and in pregnancy. Any one of them means refer now. This is a checklist, not a diagnosis.</li>
+        <li><strong>Privacy:</strong> visits stay in this browser on this device. There are no names, and nothing is uploaded.</li>
+        <li><strong>Where to refer:</strong> answers come from the partner site, the <a href="https://mah-ux-dotcom.github.io/carepath-salone-desk/">CarePath Salone Desk</a>, which runs on a different web address. Its facility data is the Sierra Leone National Health Facilities Dataset v01 (MoHS and GRID3, CC BY 4.0).</li>
+      </ul>
+    </section>
+  </main>
+  <footer class="foot"><div class="wrap">CarePath Field. Code under the MIT licence. Not a medical service. In an emergency, call 112.</div></footer>
+</body>
+</html>
