@@ -5,8 +5,6 @@ import { loadVerified, TYPE_INFO, SOURCE_LINE } from "../core/src/core.js";
 
 export const EMERGENCY_NUMBER = "112";
 export const TYPES = ["HOSPITAL", "CHC", "CHP", "MCHP", "CLINIC"];
-// Sierra Leone, with a small margin: points outside it are refused.
-const BBOX = { minLat: 6.8, maxLat: 10.1, minLon: -13.4, maxLon: -10.2 };
 
 let enginePromise = null;
 
@@ -69,8 +67,9 @@ export class Desk {
   static nearest(engine, args = {}) {
     let point = null;
     if (Number.isFinite(args.lat) && Number.isFinite(args.lon)) {
+      const BBOX = engine.country.bbox; // the country profile's boundary
       if (args.lat < BBOX.minLat || args.lat > BBOX.maxLat || args.lon < BBOX.minLon || args.lon > BBOX.maxLon) {
-        return { ok: false, reason: "That location is outside Sierra Leone. This desk only covers facilities in Sierra Leone." };
+        return { ok: false, reason: `That location is outside ${engine.country.name}. This desk only covers facilities in ${engine.country.name}.` };
       }
       point = { lat: args.lat, lon: args.lon, how: "gps", place: "your location" };
     } else if (typeof args.place === "string" && args.place.trim()) {

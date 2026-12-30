@@ -21,6 +21,10 @@ Sierra Leone has 1,616 registered health facilities, but people usually find one
   - The search panel runs entirely in the browser with no API key.
   - An AI agent is optional: you bring your own key.
 
+## Built for Sierra Leone, ready for other countries
+
+Everything country-specific (emergency number, towns, facility types, local-language danger words, data credit) lives in one country profile. Tests run the engine on a made-up second country to prove that no Sierra Leone fact is hard-coded. GRID3 publishes the same kind of open facility list for many countries. See [COUNTRIES.md](COUNTRIES.md) for how to add one.
+
 ## What's in it
 
 - **The page** (`index.html`, `js/`)
